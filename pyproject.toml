@@ -15,7 +15,7 @@ dependencies = [
   "flask>=2.3",
   "waitress>=2.1",
   "reportlab>=4.0",
-  "openpyxl>=3.1",
+  "openpyxl>=3.1.5",
   "python-docx>=1.0",
 ]
 keywords = ["tls", "pki", "post-quantum", "ml-kem", "p-256", "chrome", "certificates", "cbom", "cyclonedx"]
