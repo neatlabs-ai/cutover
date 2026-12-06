@@ -1,0 +1,7 @@
+{
+  "source": "https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/",
+  "version_major": 45,
+  "roots": 95,
+  "fetched": "2026-12-05",
+  "sha256": "ec153ec0a0edfcb8c23de65a0e894b5578fd00c4dfe91347f3aa3e6894a26113"
+}

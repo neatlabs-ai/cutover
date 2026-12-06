@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+# never commit real scan results: they list your hostnames and addresses
+cutover-reports/
+cutover-*.json
+cutover-*.html
+scope*.txt
+reports/
+*.log
+# launchers written by install.ps1
+CUTOVER.bat
+cutover-cli.bat

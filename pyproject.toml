@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cutover"
+version = "0.1.0"
+description = "Find what breaks when Chrome and Edge stop trusting P-256 CA keys on 15 March 2027, and how ready your TLS is for post-quantum key exchange."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "NEATLABS (Security 360, LLC)"}]
+requires-python = ">=3.10"
+dependencies = [
+  "cryptography>=41",
+  "flask>=2.3",
+  "waitress>=2.1",
+  "reportlab>=4.0",
+  "openpyxl>=3.1",
+  "python-docx>=1.0",
+]
+keywords = ["tls", "pki", "post-quantum", "ml-kem", "p-256", "chrome", "certificates", "cbom", "cyclonedx"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Security :: Cryptography",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "cyclonedx-python-lib[json-validation]>=7"]
+
+[project.urls]
+Homepage = "https://github.com/neatlabs-ai/cutover"
+Issues = "https://github.com/neatlabs-ai/cutover/issues"
+
+[project.scripts]
+cutover = "cutover.cli:main"
+
+[tool.setuptools]
+packages = ["cutover", "cutover.exports", "cutover.assets", "cutover.data"]
+
+[tool.setuptools.package-data]
+"cutover.assets" = ["*.html", "*.css", "*.js"]
+"cutover.data" = ["*.pem", "*.json", "LICENSE.chromium"]

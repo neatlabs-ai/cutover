@@ -1,0 +1,4 @@
+[{"issuer_name":"C=US, O=Let's Encrypt, CN=E7","name_value":"example.com\nwww.example.com","not_after":"2027-02-20T12:00:00","id":1},
+ {"issuer_name":"C=US, O=Google Trust Services, CN=WE1","name_value":"*.api.example.com","not_after":"2027-05-01T00:00:00","id":2},
+ {"issuer_name":"C=US, O=Let's Encrypt, CN=R11","name_value":"old.example.com","not_after":"2020-01-01T00:00:00","id":3},
+ {"issuer_name":"C=US, O=Let's Encrypt, CN=E7","name_value":"evil.com\nmail.example.com","not_after":"2027-01-10T00:00:00","id":4}]

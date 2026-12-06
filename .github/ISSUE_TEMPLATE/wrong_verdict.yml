@@ -1,0 +1,20 @@
+name: Wrong verdict
+description: CUTOVER says an endpoint breaks (or is fine) and you think it's wrong
+labels: [verdict]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The fastest way to help: run `cutover chain fullchain.pem --json` on the certificate file (it's public data)
+        and paste the output, or attach the share-safe JSON for that endpoint.
+  - type: input
+    id: version
+    attributes: {label: CUTOVER version}
+    validations: {required: true}
+  - type: textarea
+    id: verdict
+    attributes: {label: What CUTOVER said and what you expected}
+    validations: {required: true}
+  - type: textarea
+    id: chain
+    attributes: {label: "Output of `cutover chain <file> --json`", render: text}

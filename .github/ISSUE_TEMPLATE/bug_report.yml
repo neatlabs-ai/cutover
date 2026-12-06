@@ -1,0 +1,23 @@
+name: Bug report
+description: Something broke or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste full reports, internal hostnames or IPs here.** Use the share-safe export (`--share-safe`) or redact.
+        Security problems in CUTOVER itself go to the Security tab (Report a vulnerability), not here.
+  - type: input
+    id: version
+    attributes: {label: CUTOVER version, description: Output of `cutover --version`}
+    validations: {required: true}
+  - type: input
+    id: env
+    attributes: {label: OS / Python / OpenSSL, description: "e.g. Windows 11 / Python 3.12 / OpenSSL 3.0 (shown on the report's Method tab)"}
+  - type: dropdown
+    id: where
+    attributes: {label: Where, options: [Web app, Command line, Report / export, Inventory, Other]}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: What you did, what you expected, what you got}
+    validations: {required: true}
