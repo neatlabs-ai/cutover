@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-18)
+
+- **`cutover demo` and the test suite work on Python 3.10 to 3.12.** The built-in lab asked for the X25519 group in a way that Python before 3.13 rejects ("unknown group"), so the demo and most tests failed there, on every OS. The lab now falls back to a classic curve those versions accept. Real scans were never affected: CUTOVER builds its own TLS hellos.
+
 ## 0.1.1 (2026-12-18)
 
 Fixes from a real-world sweep of 2,636 endpoints (every federal .gov domain and its www name).

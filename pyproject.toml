@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cutover"
-version = "0.1.1"
+version = "0.1.2"
 description = "Find what breaks when Chrome and Edge stop trusting P-256 CA keys on 15 March 2027, and how ready your TLS is for post-quantum key exchange."
 readme = "README.md"
 license = "MIT"

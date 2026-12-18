@@ -324,7 +324,12 @@ class Lab:
             if tls12_only:
                 ctx.maximum_version = ssl.TLSVersion.TLSv1_2
             if not pq:
-                ctx.set_ecdh_curve("X25519")
+                try:
+                    ctx.set_ecdh_curve("X25519")
+                except ssl.SSLError:
+                    # Python before 3.13 only takes EC curve names here; any classic group keeps the lab
+                    # server classic-only, which is all this setting is for.
+                    ctx.set_ecdh_curve("prime256v1")
             s = _Server(ctx, smtp=smtp)
             self.servers.append(s)
             return s
