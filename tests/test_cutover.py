@@ -570,3 +570,30 @@ def test_inventory_says_when_it_stopped_early(tmp_path):
 def test_clean_path_preferred_over_p256_cross(lab_report):
     _, by = lab_report
     assert by["portal"]["paths"][0]["p256_cas"] == 0
+
+
+def test_unreadable_local_cert_is_skipped():
+    class Bad:
+        class obj:
+            @staticmethod
+            def public_key():
+                raise ValueError("Could not deserialize key data")
+
+        @property
+        def spki_sha256(self):
+            raise ValueError("Could not deserialize key data")
+    assert not rootstore.usable(Bad())
+    assert rootstore.RootStore().add(Bad(), "local") is False
+
+
+def test_share_safe_is_fast_with_many_names():
+    import time
+    names = [f"host{i}.agency{i % 97}.gov" for i in range(20000)]
+    rep = {"meta": {"options": {}, "aia_fetches": [], "scope_notes": []}, "summary": {}, "ca_owners": [],
+           "endpoints": [{"target": f"{n}:443", "host": n, "port": 443, "sni": None, "ips": [], "findings": [],
+                          "chain": [{"cn": n, "subject": n, "issuer_cn": "Public CA", "issuer": "Public CA",
+                                     "sans": [n, "*." + n], "role": "leaf"}], "paths": []} for n in names[:3000]]}
+    t = time.time()
+    out = json.dumps(redact.share_safe(rep))
+    assert time.time() - t < 30
+    assert "agency" not in out

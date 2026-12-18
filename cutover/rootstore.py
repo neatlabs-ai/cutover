@@ -19,6 +19,18 @@ from pathlib import Path
 from .certs import Cert, load_many
 
 
+def usable(cert: Cert) -> bool:
+    """False for a certificate whose public key this cryptography build can't read (for example an EC key
+    with explicit curve parameters, which some old Windows store entries have). Such a cert can't anchor
+    or extend a path anyway, and touching its key later would fail every endpoint, so it is skipped."""
+    try:
+        cert.obj.public_key()
+        cert.spki_sha256  # noqa: B018 - forces the same parse that path building does
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 class Anchor:
     __slots__ = ("cert", "store", "label")
 
@@ -35,6 +47,8 @@ class RootStore:
         self.counts: dict[str, int] = defaultdict(int)
 
     def add(self, cert: Cert, store: str, label: str = "") -> bool:
+        if not usable(cert):
+            return False
         spki = cert.spki_sha256 + "|" + cert.subject_der.hex()
         if spki in self.by_spki:
             return False
@@ -112,4 +126,7 @@ def system_certs() -> tuple[list[Cert], list[Cert]]:
                     break
     except Exception:  # noqa: BLE001 - trust store reading is best effort
         pass
-    return roots, inters
+    skipped = sum(not usable(c) for c in roots + inters)
+    if skipped:
+        system_certs.skipped = skipped  # type: ignore[attr-defined]
+    return [c for c in roots if usable(c)], [c for c in inters if usable(c)]

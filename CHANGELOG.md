@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (2026-12-18)
+
+Fixes from a real-world sweep of 2,636 endpoints (every federal .gov domain and its www name).
+
+- **Windows: one unreadable certificate in the local store no longer fails every endpoint.** Some Windows trust stores hold a certificate whose key uses explicit EC curve parameters, which the cryptography library can't read. CUTOVER now skips such certificates when it loads the local store, instead of reporting every target as "Error". (Workaround on 0.1.0: `--no-local-roots`.)
+- **Share-safe copies are fast at scale.** Redaction now looks up each hostname- and IP-shaped token instead of building one pattern from every name, so a large scan whose certificates list tens of thousands of names redacts in seconds instead of hanging.
+- **Full reports are written first.** If the share-safe copy ever fails, the full reports are already saved and the scan is not lost.
+- Packaging: SPDX license expression in `pyproject.toml`, so installs no longer print setuptools license deprecation warnings.
+
 ## 0.1.0 (2026-12-06)
 
 First public release.

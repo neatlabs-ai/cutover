@@ -24,10 +24,8 @@ def _write_outputs(data: dict, outdir: Path, formats: list[str], share: bool) ->
     from . import exports, redact
     outdir.mkdir(parents=True, exist_ok=True)
     written = []
-    variants = [(data, "full")]
-    if share and data.get("kind", "scan") == "scan":
-        variants.append((redact.share_safe(data), "share"))
-    for d, _ in variants:
+
+    def write(d: dict) -> None:
         allowed = exports.formats_for(d)
         for f in formats:
             if f not in allowed:
@@ -36,6 +34,14 @@ def _write_outputs(data: dict, outdir: Path, formats: list[str], share: bool) ->
             p = outdir / name
             p.write_bytes(body)
             written.append(p)
+    # the full reports go first, so a problem with the share-safe copy can never cost you the scan
+    write(data)
+    if share and data.get("kind", "scan") == "scan":
+        try:
+            write(redact.share_safe(data))
+        except Exception as exc:  # noqa: BLE001
+            print(f"  Could not write the share-safe copy ({type(exc).__name__}: {exc}). "
+                  "The full reports are saved; run `cutover report <json> --share-only` to retry.")
     return written
 
 

@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cutover"
-version = "0.1.0"
+version = "0.1.1"
 description = "Find what breaks when Chrome and Edge stop trusting P-256 CA keys on 15 March 2027, and how ready your TLS is for post-quantum key exchange."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "NEATLABS (Security 360, LLC)"}]
 requires-python = ">=3.10"
 dependencies = [
@@ -21,7 +22,6 @@ dependencies = [
 keywords = ["tls", "pki", "post-quantum", "ml-kem", "p-256", "chrome", "certificates", "cbom", "cyclonedx"]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Topic :: Security :: Cryptography",
   "Environment :: Console",

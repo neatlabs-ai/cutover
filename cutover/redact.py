@@ -10,6 +10,11 @@ import json
 import re
 
 
+NAME_TOKEN = re.compile(r"(?<![\w-])(\*\.)?([A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?(?:\.[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?)*)(?![\w-])")
+V4_TOKEN = re.compile(r"(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d]|\.\d)")
+V6_TOKEN = re.compile(r"(?i)(?<![0-9a-f:])[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}(?![0-9a-f]|:[0-9a-f]*:)")
+
+
 def _is_ip(s: str) -> bool:
     try:
         ipaddress.ip_address(s)
@@ -66,19 +71,35 @@ def share_safe(report: dict) -> dict:
     r["meta"]["scope_notes"] = []
     r["meta"]["options"]["ca_bundles"] = [f"bundle-{i + 1}" for i, _ in enumerate(r["meta"]["options"].get("ca_bundles", []))]
     blob = json.dumps(r)
-    # one pass per kind (a regex alternation), not one pass per name: stays fast for thousands of endpoints
+    # Find every IP- or hostname-shaped token once and look it up, instead of one giant alternation of
+    # all names (which took hours once certificates listed tens of thousands of SANs).
     names = {k.lower(): v for k, v in hosts.items()}
     v4 = {k: v for k, v in ips.items() if ":" not in k}
     v6 = {k.lower(): v for k, v in ips.items() if ":" in k}
-
-    def alt(keys):
-        return "|".join(re.escape(k) for k in sorted(keys, key=len, reverse=True))
     if v6:
-        blob = re.sub(r"(?i)(?<![0-9a-f:])(" + alt(v6) + r")(?![0-9a-f]|:[0-9a-f]*:)", lambda m: v6[m.group(1).lower()], blob)
+        def _v6(m):
+            return v6.get(m.group(0).lower(), m.group(0))
+        blob = V6_TOKEN.sub(_v6, blob)
     if v4:
-        blob = re.sub(r"(?<![\d.])(" + alt(v4) + r")(?![\d]|\.\d)", lambda m: v4[m.group(1)], blob)
+        blob = V4_TOKEN.sub(lambda m: v4.get(m.group(0), m.group(0)), blob)
     if names:
-        blob = re.sub(r"(?i)(?<![\w-])(?:\*\.)?(" + alt(names) + r")(?![\w-])", lambda m: names[m.group(1).lower()], blob)
+        def _name(m):
+            star, tok = m.group(1) or "", m.group(2)
+            if tok.lower() in names:  # the common case: the whole token is one known name
+                return names[tok.lower()]
+            labels = tok.split(".")
+            low = [x.lower() for x in labels]
+            out, i, changed = [], 0, False
+            while i < len(labels):  # longest known name starting at each label, left to right
+                hit = next((j for j in range(len(labels), i, -1) if ".".join(low[i:j]) in names), None)
+                if hit:
+                    out.append(names[".".join(low[i:hit])])
+                    i, changed = hit, True
+                else:
+                    out.append(labels[i])
+                    i += 1
+            return star + ".".join(out) if changed else m.group(0)
+        blob = NAME_TOKEN.sub(_name, blob)
     for real, alias in sorted(cas.items(), key=lambda kv: -len(kv[0])):
         blob = blob.replace(json.dumps(real)[1:-1], alias)
     out = json.loads(blob)
